@@ -1,0 +1,13 @@
+-r ../requirements.txt
+torch==2.8.0
+torch-geometric==2.6.1
+anndata==0.10.8
+scanpy==1.10.3
+h5py==3.14.0
+scikit-misc==0.3.1
+igraph==1.0.0
+python-louvain==0.16
+matplotlib==3.9.4
+seaborn==0.13.2
+statsmodels==0.14.6
+tqdm==4.67.3

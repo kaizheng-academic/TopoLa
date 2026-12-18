@@ -1,24 +1,35 @@
-% Kbeta
+function K = Kbeta(Ks, w, symmetric)
+% MATLAB fallback for Kbeta.cpp when native MEX cannot be compiled.
 %
-% Computes weighted sum of kernel matrices
-%
-% Usage: 
-%	K = Kbeta(Ks,w);
-%	K = Kbeta(Ks,w,symmetric);
-%
-% Input:
-%	Ks - Gram matrices [n x n x M]
-%	w - weights [M x 1]
-%	symmetric (=false) - optional argument. If 1 the Ks
-%		matrices are assumed to be symmetric which results in a
-%		small speedup. 
-%
-% Output: 
-%	K - weighted kernel matrix equiv with
-%		K=0;for m=1:M, K=K+ w(m)*Ks(:,:,m);end
-%
-% Example: 
-%	
-%	K = Kbeta(randn(100,100,10),rand(10,1));
-%
-% Peter Gehler 07/2008 pgehler@tuebingen.mpg.de
+% Computes the weighted sum:
+%   K = sum_i w(i) * Ks(:,:,i)
+
+if nargin < 3
+    symmetric = false;
+end
+
+if ndims(Ks) == 2
+    n_kernels = 1;
+else
+    n_kernels = size(Ks, 3);
+end
+
+if numel(w) ~= n_kernels
+    error('Input dimensions mismatch');
+end
+
+K = zeros(size(Ks, 1), size(Ks, 2));
+for i = 1:n_kernels
+    if w(i) > 1e-8
+        if n_kernels == 1
+            K = K + w(i) * Ks;
+        else
+            K = K + w(i) * Ks(:, :, i);
+        end
+    end
+end
+
+if symmetric
+    K = triu(K) + triu(K, 1)';
+end
+end

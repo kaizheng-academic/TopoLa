@@ -1,3 +1,5 @@
+% Original input.mat interface. For the direct penalty use topoconv(A, lambda).
+% This script uses a scale, so the direct penalty is 1/lambda.
 % Step 1: Load matrix A from input.mat
 data = load('input.mat');  % Assuming input.mat contains a variable 'A'
 A = data.A;

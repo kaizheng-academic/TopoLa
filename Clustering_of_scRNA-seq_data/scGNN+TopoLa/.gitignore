@@ -1,0 +1,7 @@
+upstream/
+inputs/
+logs/
+checks/
+rebuild/
+results/
+data/*.mat

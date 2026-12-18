@@ -1,3 +1,5 @@
+> This directory preserves the original vertical integration of tissue sections tutorial. For the current paired benchmarks, use [the reproduction guide](../REPRODUCE.md).
+
 ## graphST+TopoLa for multi-batch integration
 
 

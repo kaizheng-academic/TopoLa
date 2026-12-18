@@ -1,0 +1,13 @@
+numpy==1.26.4
+scipy==1.13.1
+torch==2.8.0
+networkx==3.2.1
+pandas==2.3.3
+scikit-learn==1.6.1
+igraph==1.0.0
+matplotlib==3.9.4
+umap-learn==0.5.12
+seaborn==0.13.2
+threadpoolctl==3.6.0
+tqdm==4.67.3
+munkres==1.1.4

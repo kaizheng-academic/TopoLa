@@ -1,3 +1,5 @@
+> This directory preserves the original single-cell multi-omic integration tutorial. For the current spatial multi-omic comparisons, use [SpatialGlue and MultiGATE](../Spatial_multi_omics/).
+
 ## overview of scGPT+TopoLa for multi-batch integration
 
 <p align="center">

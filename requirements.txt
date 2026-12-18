@@ -1,0 +1,6 @@
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.3.3
+scikit-learn==1.6.1
+networkx==3.2.1
+threadpoolctl==3.6.0

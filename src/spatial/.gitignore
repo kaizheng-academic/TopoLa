@@ -1,0 +1,6 @@
+hw_iter.f
+logs/
+inputs/kernel_*.npy
+inputs/graph_i*.npz
+inputs/start_*.npz
+inputs/mix_*.npz

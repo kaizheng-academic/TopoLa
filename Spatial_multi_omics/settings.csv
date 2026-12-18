@@ -1,0 +1,9 @@
+method,id,dataset,domains,mclust_scale,louvain_scale,epochs,device,embedding,label
+MultiGATE,multigate_human_hippocampus,Human hippocampus RNA+ATAC,7,1000.0,100.0,1000,mps,MultiGATE_torch_clip_all,true_label
+MultiGATE,multigate_slidetags_melanoma,Slide-tags melanoma,2,0.001,1000.0,3000,mps,MultiGATE_torch_clip_all,paper_annotation
+MultiGATE,multigate_spatial_rna_metabolomics,Spatial RNA+metabolomics,11,1.0,1.0,3500,mps,MultiGATE_torch_clip_all,annotations
+MultiGATE,spatialglue_human_lymph_node_A1,Human lymph node A1 RNA+protein,6,10000.0,10.0,1000,mps,MultiGATE_torch_clip_all,label_new
+SpatialGlue,multigate_human_hippocampus,Human hippocampus RNA+ATAC,7,100.0,1e-05,1600,cpu,SpatialGlue,true_label
+SpatialGlue,multigate_slidetags_melanoma,Slide-tags melanoma,2,0.1,100.0,1600,cpu,SpatialGlue,paper_annotation
+SpatialGlue,multigate_spatial_rna_metabolomics,Spatial RNA+metabolomics,11,1.0,1.0,600,cpu,SpatialGlue,annotations
+SpatialGlue,spatialglue_human_lymph_node_A1,Human lymph node A1 RNA+protein,6,1.0,0.01,200,cpu,SpatialGlue,label_new

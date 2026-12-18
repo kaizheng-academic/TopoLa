@@ -1,29 +1,12 @@
-Installation
-------------
+# GraphST with Louvain
 
-Before running the “demo.m”, you need to install MATLAB and compile the two `.cpp` files. Please follow these steps:
+Extract the [stored graphs](data/) into `data/`. Install the [Python requirements](../../requirements.txt) and a C++17 compiler. Run from this directory.
 
-1. Install MATLAB.
-2. Compile the two `.cpp` files before running the Louvain method.
-
-Run the following commands in MATLAB:
-
-```matlab
-mex jl_mnew.cpp
-mex jl_clust.cpp
+```sh
+python3 demo.py --slice 151509
+python3 demo.py
 ```
 
-Once the compilation is complete, you can proceed with running the  “demo.m".
+The Python runner builds the C++ implementation locally, applies the original inverse scale of 0.0001, and scores the baseline and enhanced partitions. `TOPOLA_ST_DATA` overrides the data directory. Output files go to `runs/`. The MATLAB demo is retained for the earlier single-arm tutorial.
 
-
-Datasets 
--------------------
-You need to download "graphST_Louvain_data.rar" from this [link](https://drive.google.com/file/d/1hBFU2qnEGabZftdspcnUAFo3x1kLCWGI/view?usp=share_link) and place all the files into the `data` folder.
-
-
-How to use `demo.m`
--------------------
-To directly use demo.m, you can run the following code:
-```matlab
-matlab -r demo
-```
+In the [12-slice replay](../../results/GraphST_Louvain_replay.csv), the arithmetic means of the per-slice relative changes are 21.97% for ARI and 4.25% for NMI. The older 20.9% and 4.3% figures could not be recovered exactly from these files. The JSON fields ending in `relative_change_pct` compare the two means. The fields ending in `mean_slice_pct` average the slice percentages. For Fig. 4 use [the mclust workflow](../mclust/).

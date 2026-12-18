@@ -1,36 +1,27 @@
-clear; % Clear the workspace
-rng('default');
-% Add necessary directories to the path
-addpath('data', 'src');
-
-folder_path = 'data'; % Set the folder path for the datasets
-
-% Retrieve information about MAT files in the data directory
-mat_files = dir(fullfile(folder_path, '*.mat'));
-
-% Extract and save file names into a cell array
-file_names = {mat_files.name};
-
-lambda_TopoLa = 0.05; 
-
-% Initialize a results table to store dataset performances
-results = table([], [], [], 'VariableNames', {'Dataset', 'NMI', 'ARI'});
-
-% Iterate through the datasets
-for i = 1:min(30, length(file_names)) % Loop through the first 30 datasets or total available
-    load(fullfile(folder_path, file_names{i})); % Load the current dataset
-    datasetID = file_names{i}(1:end-4); % Extract the dataset ID
-    C = length(unique(labs)); % Identify the number of clusters
-
-    [y, S_raw, S_TopoLa, ydata, alphaK, timeOurs, converge, LF] = SIMLR_TopoLa(in_X', C, 10, 0, 0, lambda_TopoLa); % Run SIMLR with the current alpha
-    NMI_i = Cal_NMI(y, labs); % Calculate NMI
-    ARI_i = Cal_ARI(y, labs, 'adjusted'); % Calculate ARI
-    
-    
-
-    % Append the new row of results
-    results = [results; {datasetID, NMI_i, ARI_i}];
+% Run from SIMLR+TopoLa. Put the 30 expression files in data/.
+% Set TOPOLA_DATA to another directory or TOPOLA_DATASET to a single ID.
+here = fileparts(mfilename('fullpath'));
+addpath(here);
+folder = getenv('TOPOLA_DATA');
+if isempty(folder), folder = fullfile(here,'data'); end
+out = fullfile(here,'runs');
+if ~isfolder(out), mkdir(out); end
+items = dir(fullfile(folder,'*.mat'));
+id = getenv('TOPOLA_DATASET');
+if ~isempty(id), items = items(strcmp({items.name},[id '.mat'])); end
+assert(~isempty(items),'No MAT files found in %s',folder);
+results = table();
+for i = 1:numel(items)
+    raw = load(fullfile(folder,items(i).name),'in_X','labs');
+    [~,name] = fileparts(items(i).name);
+    rng('default');
+    [best,grid,detail] = SIMLR_Louvain_search(raw.in_X',raw.labs);
+    writetable(grid, fullfile(out,[name '_grid.csv']));
+    save(fullfile(out,[name '_labels.mat']), 'detail');
+    row = table(string(name),numel(raw.labs),best.lambda(2), ...
+        best.ARI(1),best.ARI(2),best.NMI(1),best.NMI(2), ...
+        'VariableNames',{'dataset','cells','lambda','ARI_baseline','ARI_TopoLa','NMI_baseline','NMI_TopoLa'});
+    results = [results;row]; %#ok<AGROW>
 end
-
-% Save the final results to a CSV file
-writetable(results, 'Result.csv');
+writetable(results,fullfile(out,'Result.csv'));
+disp(results);
