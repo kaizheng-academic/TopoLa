@@ -1,48 +1,37 @@
-# SCA+TopoLa 
-## overview of SCA+TopoLa 
+# SCA+TopoLa
+
+## Overview
 
 <p align="center">
-<img src="https://github.com/kaizheng-academic/TopoLa/blob/main/src/SCA_TopoLa.png" width="1000" />
+  <img src="../src/SCA_TopoLa.png" width="1000" alt="SCA and TopoLa workflow for rare cell identification" />
 </p>
-Enhance cell representations of SCA using the TopoLa framework. The model begins with the gene expression matrix as input. A surprisal score matrix is then generated using Smart-seq3. Singular value decomposition (SVD) is performed on the surprisal scores across all genes, producing right-eigenvectors that capture key axes of variation within the data. The input transcript count matrix is linearly projected onto these axes to generate a representation for each cell, serving as the initial cell representation. These cell representations are then input into the TopoLa framework to obtain enhanced representations, which are subsequently used for rare cell identification.    
 
-Installation
-------------
+The rare cell example uses SCA to represent each cell with 50 components. It builds a graph with 15 neighbors per cell, applies TopoLa to the graph and uses Leiden clustering to identify small cell populations.
 
-You need to install SCA first. Click [here](https://github.com/bendemeo/shannonca?tab=readme-ov-file)  for detailed installation instructions.
+## Installation
 
+Follow the [SCA installation instructions](https://github.com/bendemeo/shannonca?tab=readme-ov-file). The original example used Python 3.7.10 with scikit-learn 1.0.2, SciPy 1.7.3, NumPy 1.21.6 and Scanpy 1.7.3. The workflow also uses pandas, h5py, leidenalg, Matplotlib, seaborn and fbpca.
 
-## Datasets 
+## Datasets
 
-You need to click [here](https://drive.google.com/file/d/1IEqq16XulvrirYL-oCGPbfRIzFz3OMS3/view?usp=share_link)  to download the relevant dataset.
+Extract the [20 rare cell datasets](data/) into `data/`. Keep the original HDF5 and CSV file names.
 
+## How to use `demo.py`
 
-How to use `demo.py`
--------------------
-To directly use demo.py, you can run the following code:
+The example calls `Leiden` as a function. In [`demo.py`](demo.py), replace `import src.Leiden_TopoLa as Leiden` with the following import from [`Leiden_TopoLa.py`](src/Leiden_TopoLa.py).
+
 ```python
-python demo.py
+from src.Leiden_TopoLa import leiden as Leiden
 ```
 
+Run the example from this directory.
 
-## Dependencies
+```sh
+python3 demo.py
+```
 
-SCA requires the following packages (python = 3.7.10):
+The script writes the dataset name, parameter values and F1 score for SCA+TopoLa to `Result.csv`.
 
+## Parameters
 
-
-scikit-learn = 1.0.2
-
-scipy = 1.7.3
-
-numpy = 1.21.6 
-
-matplotlib
-
-pandas 
-
-seaborn
-
-scanpy = 1.7.3
-
-fbpca
+The script uses `alpha = 1e-3` and `h = 0.05`. It marks a cell as rare if its predicted cluster contains fewer than 5% of all cells. It applies the same threshold to the annotated cell types and compares the two sets of rare cells using the F1 score.

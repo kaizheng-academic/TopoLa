@@ -1,7 +1,7 @@
+# IRIS+TopoLa
 
+## Data download
 
-## Datasets 
+Download the [IRIS data](https://drive.google.com/file/d/1I4LIoFcd1kSP4SGpsNAMPumnROuz9N6A/view?usp=share_link) and extract the donor-specific `MatrixCombined` files into this directory. The directory name is `Data/` with a capital D.
 
-You need to click [here](https://drive.google.com/file/d/1I4LIoFcd1kSP4SGpsNAMPumnROuz9N6A/view?usp=share_link)  to download the relevant dataset and place all the files into the `Data` folder.
-
-
+The [clustering example](../) uses the [cell type proportions included in the repository](../../src/spatial/inputs/).

@@ -1,5 +1,7 @@
+# GraphST+TopoLa with Louvain
 
-## data download 
+## Data download
 
-You need to download "graphST_Louvain_data.rar" from this [link](https://drive.google.com/file/d/1hBFU2qnEGabZftdspcnUAFo3x1kLCWGI/view?usp=share_link) and place all the files into the `data` folder.
+Download [`graphST_Louvain_data.rar`](https://drive.google.com/file/d/1hBFU2qnEGabZftdspcnUAFo3x1kLCWGI/view?usp=share_link) and extract the graph files into this directory. You can also set `TOPOLA_ST_DATA` to the directory containing the graphs.
 
+Return to the [GraphST with Louvain tutorial](../) to run the example.

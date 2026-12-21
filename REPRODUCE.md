@@ -1,41 +1,65 @@
-# Reproduce the TopoLa benchmarks
+# Reproduce the TopoLa experiments
 
-Start at the repository root. Python 3.9 or newer can verify the archived tables without any third-party packages.
+Run the commands on this page from the repository root. When following an individual tutorial, switch to the method directory first.
+
+## Tutorials
+
+| Experiment | Tutorial | Reference results |
+| --- | --- | --- |
+| Figure 2a–c | [SIMLR+TopoLa](Clustering_of_scRNA-seq_data/SIMLR+TopoLa/) | [30 datasets](results/SIMLR.csv) |
+| Figure 2d–f | [scGNN+TopoLa](Clustering_of_scRNA-seq_data/scGNN+TopoLa/) | [30 datasets](results/scGNN.csv) |
+| Supplementary Table 3 | [Seurat+TopoLa](Clustering_of_scRNA-seq_data/Seurat+TopoLa/) | [30 datasets](results/Seurat.csv) |
+| Figure 3 | [SCA+TopoLa](Rare_cell_identification/) | [F1 scores from the SCA+TopoLa example](Rare_cell_identification/README.md#how-to-use-demopy) |
+| Figure 4 | [GraphST with mclust](Spatially_informed_clustering_of_ST/mclust/) | [20 groups per section](results/GraphST_groups.csv) |
+| Additional GraphST analysis | [GraphST with Louvain](Spatially_informed_clustering_of_ST/Louvain/) | [12 sections](results/GraphST_Louvain_replay.csv) |
+| Figure 5 | [IRIS+TopoLa](spatially_informed_clustering_with_the_integration_of_scRNA-seq_and_ST/) | [40 groups per section](results/IRIS_groups.csv) |
+| Figure 6 and Supplementary Tables 6–8 | [SpatialGlue and MultiGATE](Spatial_multi_omics/) | [Four datasets per method](results/spatial_multiomics.csv) |
+
+## Check the reference results
+
+Use Python 3.9 or later. This command reads the [archived tables](results/) with the Python standard library.
 
 ```sh
 python3 results/verify.py
 ```
 
-The verifier checks the paired Louvain scores for 30 datasets per method, all 240 GraphST and 480 IRIS pairs of selected starts, and the scores used for the displayed tissue maps. It recalculates the aggregate changes for the Seurat and spatial multi-omic tables. For each metric it computes 100 × (enhanced − baseline) / baseline for each dataset or slice and then averages those percentages. The denominator retains its sign. For a slice with multiple groups, it first averages the scores within that slice.
+The script checks the paired Louvain scores for SIMLR and scGNN, the 240 GraphST and 480 IRIS comparisons, and the scores for the tissue maps. It also recalculates the mean relative changes for Seurat and the spatial multi-omics experiments. The [results guide](results/) explains the calculation. Follow the SCA and GraphST with Louvain tutorials for their separate evaluations.
 
-| Experiment | Data and entry point | Reference scores |
-|---|---|---|
-| SIMLR, Fig. 2a–c | [Learn S, filter it once and run paired Louvain](Clustering_of_scRNA-seq_data/SIMLR+TopoLa/) | [30 datasets](results/SIMLR.csv) |
-| scGNN, Fig. 2d–f | [Preprocess, train, build the directed graph and run Louvain](Clustering_of_scRNA-seq_data/scGNN+TopoLa/) | [30 datasets](results/scGNN.csv) |
-| Seurat v5, Supplementary Table 3 | [Run both R workflows](Clustering_of_scRNA-seq_data/Seurat+TopoLa/) | [30 datasets](results/Seurat.csv) |
-| SCA, Fig. 3 | [Original rare-cell tutorial](Rare_cell_identification/) | Separate workflow |
-| GraphST, Fig. 4 | [EEE posterior updates and 50-neighbor vote](Spatially_informed_clustering_of_ST/mclust/) | [20 groups per section](results/GraphST_groups.csv) |
-| GraphST, additional analysis | [Louvain on stored graphs](Spatially_informed_clustering_of_ST/Louvain/) | [Independent replay](results/GraphST_Louvain_replay.csv) |
-| IRIS, Fig. 5 | [Hartigan–Wong transfers with fixed-count merges and splits](spatially_informed_clustering_with_the_integration_of_scRNA-seq_and_ST/) | [40 groups per section](results/IRIS_groups.csv) |
-| SpatialGlue and MultiGATE, Fig. 6 and Supplementary Tables 6–8 | [Training, graph filtering, mclust and Louvain](Spatial_multi_omics/) | [8 method–dataset pairs](results/spatial_multiomics.csv) |
+## Installation for the spatial experiments
 
-## Run the spatial experiments
-
-Use a Python environment with [the replay dependencies](requirements.txt) and R with mclust. The IRIS update also needs GNU Fortran and a system C compiler. The replay environment used R 4.5.3 and mclust 6.1.2. The Seurat check used Seurat 5.4.0, R.matlab 3.7.0 and aricode 1.0.3. Run the following from the repository root.
+We used R 4.5.3 and mclust 6.1.2. Install the [Python dependencies](requirements.txt) and the R package mclust.
 
 ```sh
 python3 -m pip install -r requirements.txt
 Rscript -e 'install.packages("mclust", repos="https://cloud.r-project.org")'
+```
+
+IRIS also requires GNU Fortran and a system C compiler. If `gfortran` is outside your `PATH`, set `FC` to its full path.
+
+## Spatial transcriptomics
+
+GraphST and IRIS use separate [inputs](src/spatial/) from 12 sections of the human dorsolateral prefrontal cortex (DLPFC) from three donors. Run the first group of five initializations for one section per method.
+
+```sh
 python3 Spatially_informed_clustering_of_ST/mclust/demo.py --slice 151509 --first-group
 python3 spatially_informed_clustering_with_the_integration_of_scRNA-seq_and_ST/demo.py --slice 151672 --first-group
+```
+
+Omit both `--slice` and `--first-group` to run every group on all 12 sections. Repeated initializations measure how sensitive each method is to the starting partition. [`DLPFC.csv`](results/DLPFC.csv) gives the mean scores for each section and the first-group scores for the tissue maps.
+
+## Spatial multi-omics
+
+Run both clustering methods on the eight [joint embeddings](Spatial_multi_omics/inputs/), then check all 32 scores for the baseline and TopoLa runs.
+
+```sh
 python3 Spatial_multi_omics/demo.py
 python3 results/verify.py --e4 Spatial_multi_omics/runs/selected.csv
 ```
 
-For all DLPFC slices and groups, omit both `--slice` and `--first-group`. Set `FC` to the path of gfortran when it is outside PATH. The two DLPFC methods take independent inputs. Their shared [runner](src/spatial/benchmark.py) creates the R initializations and evaluates predictions after selection. [DLPFC.csv](results/DLPFC.csv) contains separate columns for means and the first group used for the figures. Repeated starts measure sensitivity to initialization. The sections come from three donors. Development included comparisons against annotations.
+These examples start from the supplied representations. The tutorials also describe how to prepare the inputs or train the upstream models. Hardware and software versions can affect individual partitions. The scripts save clustering assignments and scores. UMAP coordinates and figure layouts do not enter the score calculations.
 
-The frozen inputs let you run the clustering and evaluation code directly. They contain numeric features, neighborhoods, positions, initial centers and evaluation codes. For the upstream steps, use the dataset links and training instructions in the method folders. Hardware, dependency versions and numerical backends can change individual partitions. The instructions cover clustering scores and assignments. The original figure artwork and UMAP layouts are separate from scoring.
+## Parameters
 
-## Parameter conventions
+[`topoconv.m`](topoconv.m) and [`topola.py`](topola.py) transform each singular value $\sigma$ to $\sigma^3/(\sigma^2+\lambda)$. [`TopoLa.m`](TopoLa.m), Seurat and the spatial multi-omics scripts use a scale equal to $1/\lambda$.
 
-The reusable `topoconv.m` and `topola.py` implement σ³/(σ² + λ) directly for dense matrices. The legacy `TopoLa.m` script and the Seurat and spatial multi-omic runners use an inverse scale in their linear solve. Keep each parameter table with its corresponding runner. Each demo reads the final parameter values for its dataset. The original SIMLR, scGNN, Seurat and spatial multi-omic analyses used reference ARI to choose those values on the reported datasets. The scGNN seed split changes initialization only.
+The SIMLR, scGNN, Seurat and spatial multi-omics examples read fixed values from their settings tables. In the original experiments, we used reference ARI on the reported datasets to choose these values. For scGNN, we used different seeds for parameter selection and evaluation on the same cells and annotations. We also compared the DLPFC results with reference annotations during development.

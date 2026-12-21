@@ -1,15 +1,39 @@
 # Reference results
 
-Run `python3 results/verify.py` from the root. This check runs offline with the standard library. It reads stored measurements and checks the fixed penalties and recalculates aggregate scores. The [workflow guide](../REPRODUCE.md) explains how to recompute assignments.
+## How to use `verify.py`
 
-| Files | Unit and interpretation |
-|---|---|
-| `SIMLR_seeds.csv`, `SIMLR.csv` | 30 datasets × 20 graph settings × five Louvain seeds. Slot 0 denotes the baseline. Slots 1 through 19 represent powers of ten from −9 through 9. |
-| `scGNN_select.csv`, `scGNN_seeds.csv`, `scGNN.csv` | 3,000 selection rows and 300 evaluation rows. The latter contain the original graph and the chosen graph under seeds 5–9. |
-| `Seurat.csv` | Thirty pairs rounded as in Supplementary Table 3. See [the method settings](../Clustering_of_scRNA-seq_data/Seurat+TopoLa/settings.csv) for the archive names. |
-| `GraphST_groups.csv`, `IRIS_groups.csv` | One row per pair for GraphST and one per arm for IRIS. Group selection uses five starts per arm. |
-| `DLPFC.csv` | Slice averages for the box plots and separate first-group values for the tissue maps. |
-| `GraphST_Louvain_replay.csv` | Separate [stored graph comparison](../Spatially_informed_clustering_of_ST/Louvain/), with its own numerical scope. |
-| `spatial_multiomics.csv` | Four datasets × two upstream models, each evaluated with both mclust and Louvain. The two scale columns use the reciprocal convention. |
+Run this command from the repository root with Python 3.9 or later.
 
-The two NMI conventions in the single-cell files are intentional. SIMLR uses the geometric normalization. scGNN uses the arithmetic normalization and also records the geometric variant for inspection.
+```sh
+python3 results/verify.py
+```
+
+The script uses the Python standard library to check the recorded scores and calculate mean relative changes. The [reproduction guide](../REPRODUCE.md) explains how to rerun the clustering experiments.
+
+## Single-cell clustering
+
+| Method | Results | Recorded measurements |
+| --- | --- | --- |
+| [SIMLR+TopoLa](../Clustering_of_scRNA-seq_data/SIMLR+TopoLa/) | [30 datasets](SIMLR.csv) | [Scores by seed](SIMLR_seeds.csv) for 20 graph settings and five seeds per dataset |
+| [scGNN+TopoLa](../Clustering_of_scRNA-seq_data/scGNN+TopoLa/) | [30 datasets](scGNN.csv) | [3,000 records for seeds 0–4](scGNN_select.csv) and [300 evaluation records for seeds 5–9](scGNN_seeds.csv) |
+| [Seurat+TopoLa](../Clustering_of_scRNA-seq_data/Seurat+TopoLa/) | [Supplementary Table 3](Seurat.csv) | Paired scores rounded to four decimal places. See the [dataset identifiers](../Clustering_of_scRNA-seq_data/Seurat+TopoLa/settings.csv). |
+
+In the SIMLR table, `lambda_id` 0 denotes the baseline. Values 1–19 correspond to penalties from $10^{-9}$ to $10^9$. The verifier uses the fixed penalty recorded for each dataset. SIMLR normalizes mutual information by the geometric mean of the entropies. scGNN uses the arithmetic mean and also records the geometric variant.
+
+## Spatial transcriptomics
+
+[`DLPFC.csv`](DLPFC.csv) gives the mean scores for each section and the first-group scores used for the tissue maps. Each group contains five initializations.
+
+| Method | Results | Rows in the table |
+| --- | --- | --- |
+| GraphST with mclust | [20 groups per section](GraphST_groups.csv) | One row per group with ARI and NMI for both runs |
+| IRIS | [40 groups per section](IRIS_groups.csv) | Separate rows for the baseline and TopoLa runs |
+| GraphST with Louvain | [12 sections](GraphST_Louvain_replay.csv) | One row per section in the [additional analysis](../Spatially_informed_clustering_of_ST/Louvain/README.md#results) |
+
+## Spatial multi-omics
+
+[`spatial_multiomics.csv`](spatial_multiomics.csv) contains results for SpatialGlue and MultiGATE on four datasets. Each row gives scores for mclust and Louvain. The `mclust_lambda` and `louvain_lambda` columns record the scales used in [`settings.csv`](../Spatial_multi_omics/settings.csv). The penalty is the reciprocal of the scale.
+
+## Mean relative change
+
+For each dataset or section, the script calculates $100(t-b)/b$, where $b$ is the baseline score and $t$ is the score after applying TopoLa. It keeps the sign of $b$ and averages the percentages across datasets or sections. For sections with several groups, it first averages scores across groups within each section.

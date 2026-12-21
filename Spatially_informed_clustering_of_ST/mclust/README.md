@@ -1,11 +1,35 @@
-# GraphST and TopoLa
+# GraphST+TopoLa with mclust
 
-From the repository root, install the [spatial dependencies](../../REPRODUCE.md) and run
+## Overview
+
+For Figure 4, we clustered 20-dimensional GraphST representations with the EEE model in mclust. TopoLa uses neighborhood agreement and local profiles to update the posterior probabilities. Both runs use the same 50-neighbor majority vote.
+
+## Installation
+
+Follow the [spatial installation instructions](../../REPRODUCE.md#installation-for-the-spatial-experiments) to install the Python dependencies and mclust.
+
+## Datasets
+
+The repository includes [three GraphST representations](../../src/spatial/inputs/) for each of 12 DLPFC sections. The first contributes 60 initializations and the other two contribute 20 each. We grouped the 100 initializations into 20 groups of five per section.
+
+## How to use `demo.py`
+
+Run the first group for section 151509 from this directory.
 
 ```sh
-python3 Spatially_informed_clustering_of_ST/mclust/demo.py --slice 151509 --first-group
+python3 demo.py --slice 151509 --first-group
 ```
 
-The first group on 151509 gives ARI 0.4625 → 0.5745. Remove both options for all 12 sections. Each fit retains its 20-dimensional representation and the same 50-neighbor vote. The archived representation contributes 60 starts and two additional fits contribute 20 each. Each group has five starts. The enhanced EEE model updates posterior probabilities using neighborhood agreement and local profiles before voting. See [the runner](../../src/spatial/benchmark.py) for the exact seed lists, [posterior updates](../../src/spatial/refine.py) and [adaptive weights](../../src/spatial/rank_feedback.py). Outputs go to `src/spatial/runs/`.
+Omit both options to run all groups on all sections. The script saves scores and assignments in `src/spatial/runs/` under the repository root. For the first group on section 151509, ARI increased from 0.4625 to 0.5745.
 
-For upstream training, extract [the Visium data](https://drive.google.com/file/d/1ZkwgNf5gaP4_jtfIkMTv0AUCbVV_-j0i/view?usp=share_link) into `data/<slice>/`. Install [GraphST](https://github.com/JinmiaoChenLab/GraphST/tree/d62b0b7b6cd38ee285f3ac8cd67b7341a10bcc74), Scanpy, PyTorch and scikit-learn. Run `python3 upstream.py 151509 --seed 41` from this directory. The upstream example writes a fresh representation separately. The paired benchmark reads the archived matrices to keep the training inputs fixed.
+See the [group scores](../../results/GraphST_groups.csv), [initialization schedule](../../src/spatial/benchmark.py), [posterior updates](../../src/spatial/refine.py) and [adaptive weights](../../src/spatial/rank_feedback.py).
+
+## Train GraphST
+
+Install [GraphST](https://github.com/JinmiaoChenLab/GraphST/tree/d62b0b7b6cd38ee285f3ac8cd67b7341a10bcc74), Scanpy, PyTorch and scikit-learn. Extract the [Visium data](data/) into `data/<section>/` and run the following example from this directory.
+
+```sh
+python3 upstream.py 151509 --seed 41
+```
+
+The training example writes a new representation to `runs/` in this directory. The clustering example uses the supplied representations for both runs.
