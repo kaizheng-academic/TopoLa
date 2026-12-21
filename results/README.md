@@ -1,6 +1,6 @@
 # Reference results
 
-Run `python3 results/verify.py` from the root. This check runs offline with the standard library. It reads stored measurements and repeats the parameter selection and aggregation for the supported tables. The [workflow guide](../REPRODUCE.md) explains how to recompute assignments.
+Run `python3 results/verify.py` from the root. This check runs offline with the standard library. It reads stored measurements and checks the fixed penalties and recalculates aggregate scores. The [workflow guide](../REPRODUCE.md) explains how to recompute assignments.
 
 | Files | Unit and interpretation |
 |---|---|

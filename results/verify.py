@@ -50,26 +50,27 @@ def e1():
         require(len(index(pairs,'dataset')) == 30, method)
         if method!='Seurat':
             require(sum(int(r['cells']) for r in pairs)==24506,method+' cells')
-            slot = 'lambda_id' if method=='SIMLR' else 'slot'
-            settings = table('SIMLR_seeds' if method=='SIMLR' else 'scGNN_select')
-            selection = grouped(settings,'dataset',slot)
-            eval_rows = selection if method=='SIMLR' else grouped(table('scGNN_seeds'),'dataset',slot)
+            config = ROOT.parent / 'Clustering_of_scRNA-seq_data' / (method + '+TopoLa') / 'settings.csv'
+            with config.open(newline='') as f:
+                settings = index(list(csv.DictReader(f)), 'dataset')
+            require(len(settings)==len(pairs), method+' settings')
+            data = table(method+'_seeds')
+            scale = 'lambda' if method=='SIMLR' else 'lambda_value'
+            by_dataset = grouped(data, 'dataset')
+            require(set(by_dataset)==set(settings), method+' dataset IDs')
             start = 0 if method=='SIMLR' else 5
-            require(len(selection)==600 and len(eval_rows)==(600 if start==0 else 60),method+' grid')
             for pair in pairs:
                 n = pair['dataset']
-                scores = {}
-                for i in range(20):
-                    seedset = selection[n,str(i)]
-                    require(sorted(int(r['seed']) for r in seedset)==list(range(5)), n+' tuning')
-                    require(all(float(r['gamma'])==1 for r in seedset),n+' gamma')
-                    if i:
-                        scores[i]=mean(float(r['ARI']) for r in seedset)
-                best = min((i for i in scores if scores[i]>=max(scores.values())-1e-12),
-                           key=lambda i:(abs(i-10),i))
-                equal(pair['lambda'],10.**(best-10),n+' selected scale',0)
-                for arm, i in [('baseline',0),('TopoLa',best)]:
-                    rows = eval_rows[n,str(i)]
+                penalty = float(settings[n,]['lambda'])
+                equal(pair['lambda'],penalty,n+' penalty',0)
+                require(penalty>0 and isfinite(penalty), n+' penalty')
+                records = by_dataset[n,]
+                for arm in ('baseline', 'TopoLa'):
+                    if arm == 'baseline':
+                        rows = [r for r in records if not r[scale]]
+                    else:
+                        rows = [r for r in records if r[scale] and float(r[scale])==penalty]
+                    require(all(float(r['gamma'])==1 and r['n']==pair['cells'] for r in rows),n+' inputs')
                     require(sorted(int(r['seed']) for r in rows)==list(range(start,start+5)),n+' seeds')
                     for key in ['ARI','NMI']:
                         equal(mean(float(r[key]) for r in rows), pair[key+'_'+arm], method+' '+n+' '+key)
@@ -112,11 +113,11 @@ def e4(path):
             replay = list(csv.DictReader(f))
         checked=set()
         for r in replay:
-            if r['scale']!='baseline' and int(r['selected'])!=1:
-                continue
             method,ds,b = r['method'],r['dataset'],r['backend']
             pair=ref[method,ds]
             arm = 'baseline' if r['scale']=='baseline' else 'TopoLa'
+            if arm=='TopoLa':
+                equal(r['scale'], pair[b+'_lambda'], ds+' '+b+' scale', 0)
             key=(method,ds,b,arm)
             require(key not in checked,str(key))
             checked.add(key)

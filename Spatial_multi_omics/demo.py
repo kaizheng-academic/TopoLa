@@ -208,8 +208,10 @@ def compare(row, args):
     operator,_ = build_b_operator(build_louvain_adjacency(X,15))
     results = []
     for backend in (['mclust','louvain'] if args.backend=='both' else [args.backend]):
-        values = [10.**i for i in range(-8,5)] if args.grid else [float(row[backend+'_scale'])]
-        for v in [None]+values:
+        scale = float(row[backend+'_scale'])
+        if not math.isfinite(scale) or scale <= 0:
+            raise ValueError('Invalid fixed scale for '+name+' '+backend)
+        for v in (None, scale):
             x = X if v is None else exact_topola_c_times_embedding(operator,X,lambda_value=v)[0]
             labels,mod = cluster_matrix(precision(x),backend,int(row['domains']))
             rec = dict(method=row['method'],dataset=row['dataset'],backend=backend,
@@ -217,12 +219,7 @@ def compare(row, args):
             results.append(rec)
             if args.save_labels:
                 np.savetxt(args.out/(name+'_'+backend+'_'+str(rec['scale'])+'.txt'),labels,fmt='%d')
-        best = max([r for r in results if r['backend']==backend and r['scale']!='baseline'],
-                   key=lambda r: (r['ARI'],r['NMI'],r['AMI'],r['modularity']))
-        for r in results:
-            if r['backend']==backend:
-                r['selected'] = int(r is best)
-        print(name,backend,best['scale'],round(best['ARI'],6),flush=True)
+        print(name,backend,scale,round(rec['ARI'],6),flush=True)
     return results
 
 
@@ -233,7 +230,6 @@ def main():
     parser.add_argument('--method',choices=['SpatialGlue','MultiGATE'])
     parser.add_argument('--dataset',help='Dataset ID in settings.csv')
     parser.add_argument('--backend',choices=['mclust','louvain','both'],default='both')
-    parser.add_argument('--grid',action='store_true',help='Repeat the full reference-guided scale search')
     parser.add_argument('--save-labels',action='store_true')
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
@@ -246,7 +242,7 @@ def main():
     with threadpool_limits(limits=1):
         for row in jobs:
             rows.extend(compare(row,args))
-    path=args.out/('grid.csv' if args.grid else 'selected.csv')
+    path=args.out/'selected.csv'
     with path.open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]))
         w.writeheader()

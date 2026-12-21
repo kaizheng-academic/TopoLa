@@ -20,7 +20,7 @@ import scipy.io
 from scib.utils import check_adata, check_batch
 from scib.metrics.ari import ari
 from scib.metrics.cell_cycle import cell_cycle
-from clustring_TopoLa import opt_louvain
+from clustring_TopoLa import cluster_once
 from scib.metrics.graph_connectivity import graph_connectivity
 from scib.metrics.highly_variable_genes import hvg_overlap
 from scib.metrics.isolated_labels import isolated_labels
@@ -154,7 +154,7 @@ def metrics(
     :param cluster_key:
         name of column to store cluster assignments. Will be overwritten if it exists
     :param cluster_nmi:
-        Where to save cluster resolutions and NMI for optimal clustering
+        Where to save the NMI of the fixed partition
         If None, these results will not be saved
     :param `ari_`:
         whether to compute ARI using :func:`~scib.metrics.ari`
@@ -217,22 +217,12 @@ def metrics(
     # clustering
     
     if nmi_ or ari_:
-        res_max, nmi_max, nmi_all = opt_louvain(
-            adata_int,
-            label_key=label_key,
-            cluster_key=cluster_key,
-            use_rep=embed,
-            function=nmi,
-            plot=False,
-            verbose=verbose,
-            inplace=True,
-            force=True,
-            TopoLa_bool=TopoLa_bool,
-            TopoLa_alpha=TopoLa_alpha,
-        )
+        cluster_once(adata_int, cluster_key=cluster_key, use_rep=embed,
+                     TopoLa_bool=TopoLa_bool, TopoLa_alpha=TopoLa_alpha)
         if cluster_nmi is not None:
-            nmi_all.to_csv(cluster_nmi, header=False)
-            print(f"saved clustering NMI values to {cluster_nmi}")
+            value = nmi(adata_int, cluster_key=cluster_key, label_key=label_key,
+                        implementation=nmi_method, nmi_dir=nmi_dir)
+            pd.DataFrame({'NMI': [value]}).to_csv(cluster_nmi, index=False)
 
     if nmi_:
         print("NMI...")

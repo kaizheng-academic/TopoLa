@@ -20,10 +20,10 @@ base_res_dir <- "runs/enhanced/"
 report_path <- paste0(base_res_dir, "TopoLa_Global_Report.csv")
 if (!dir.exists(base_res_dir)) dir.create(base_res_dir, recursive = TRUE)
 
-# 核心：并行设置 (使用 fixed 确保随机数安全)
+# 核心：并行设置
 plan("multisession", workers = 4)
 options(future.globals.maxSize = 15 * 1024^3)
-options(future.rng.onMisuse = "fixed")
+options(future.rng.onMisuse = "warning")
 
 # --- [2. 鲁棒性工具函数] ---
 
@@ -71,16 +71,18 @@ if (nzchar(target)) files <- files[basename(files)==paste0(target,".mat")]
 if (!length(files)) stop("No input MAT files found")
 
 
-# 【设置】：若需要从特定样本开始，取消注释并修改
-
-lambda_grid <- 10^seq(-10, 4)
-
+settings <- read.csv("settings.csv", stringsAsFactors = FALSE)
 # --- [4. 核心执行循环] ---
 for (f in files) {
   s_name <- tools::file_path_sans_ext(basename(f))
 
   # 断点续跑检查
   if (s_name %in% global_report$Dataset) {
+    previous <- global_report[global_report$Dataset == s_name, ]
+    cfg <- settings[settings$file_id == s_name, ]
+    if (nrow(previous) != 1L || nrow(cfg) != 1L || !("Scale" %in% names(previous)) ||
+        previous$Scale != cfg$scale || previous$Applied_Res != cfg$enhanced_resolution)
+      stop("Incompatible saved settings for ", s_name, ". Run again with TOPOLA_RESUME=0.")
     message(">>> [跳过已完成] ", s_name); next
   }
 
@@ -117,83 +119,36 @@ for (f in files) {
   true_num <- as.numeric(as.factor(true_types))
   raw_snn <- so_base[["RNA_snn"]]
 
-  # B. TopoLa 寻优循环
-  best_ari <- -1; best_metrics <- list(); best_so_obj <- NULL; best_lambda <- 0; best_res <- 0
-
-  for (l in lambda_grid) {
-    message("   测试 Lambda = ", l, " ...")
-
-    lambda_success <- tryCatch({
-      enhanced_mat <- TopoLa_Graph_Enhance(raw_snn, l)
-      if (sum(enhanced_mat) < 1e-5) stop("增强矩阵过稀疏")
-
-      enhanced_graph <- as.Graph(as(enhanced_mat, "dgCMatrix"))
-      DefaultAssay(enhanced_graph) <- "RNA"
-
-      temp_so <- so_base
-      temp_so[["topo_snn"]] <- enhanced_graph
-
-      # 动态寻优聚类
-      res_try <- 0.5; nk <- 0
-      while(nk < 2 && res_try <= 2.0) {
-        # 核心：聚类显式固定种子
-        temp_so <- FindClusters(temp_so, graph.name = "topo_snn", resolution = res_try, verbose = FALSE, random.seed = 42)
-        nk <- length(unique(Idents(temp_so)))
-        res_try <- res_try + 0.2
-      }
-
-      if (nk < 2) stop("聚类失败")
-
-      pred <- as.numeric(temp_so$seurat_clusters)
-      curr_ari <- aricode::ARI(pred, true_num)
-
-      if (curr_ari > best_ari) {
-        best_ari <- curr_ari
-        best_so_obj <- temp_so
-        best_lambda <- l
-        best_res <- res_try - 0.2
-
-        # 鲁棒指标计算
-        pca_dist <- dist(Embeddings(temp_so, "pca")[, 1:min(20, safe_npcs)])
-        avg_sil <- tryCatch({ mean(cluster::silhouette(pred, pca_dist)[, 3]) }, error = function(e) 0)
-
-        best_metrics <- list(ari=curr_ari, nmi=aricode::NMI(pred, true_num), ami=aricode::AMI(pred, true_num),
-                             pur=calc_purity(pred, true_num), sil=avg_sil, k=nk)
-      }
-      TRUE
-    }, error = function(e) {
-      message("      [警告] 跳过 Lambda = ", l, " | 原因: ", e$message)
-      return(FALSE)
-    })
-
-    if (!lambda_success) next
-  }
-
-  # C. 保存与绘图
-  if (!is.null(best_so_obj)) {
-    # 核心：UMAP 显式固定种子
-    best_so_obj <- RunUMAP(best_so_obj, dims = 1:min(20, safe_npcs), verbose = FALSE, seed.use = 42)
-    saveRDS(best_so_obj, file = paste0(sample_dir, s_name, "_best_topo.rds"))
-
-    p1 <- DimPlot(best_so_obj, group.by = "seurat_clusters", label = F) + ggtitle(paste("TopoLa L=", best_lambda))
-    p2 <- DimPlot(best_so_obj, group.by = "cell_type_orig", label = F) + ggtitle(paste("True (ARI:", round(best_ari, 3), ")"))
-
-    combined_plot <- cowplot::plot_grid(p1, p2, ncol = 2)
-    ggsave(paste0(sample_dir, "Comparison_UMAP.png"), combined_plot, width = 12, height = 5, dpi = 300)
-
-    current_stats <- data.frame(
-      Dataset = s_name, Best_Lambda = best_lambda, Applied_Res = best_res,
-      ARI = round(best_metrics$ari, 4), NMI = round(best_metrics$nmi, 4),
-      AMI = round(best_metrics$ami, 4), Purity = round(best_metrics$pur, 4),
-      Silhouette = round(best_metrics$sil, 4), Cluster_Count = best_metrics$k
-    )
-
-    # 实时更新 CSV
-    global_report <- rbind(global_report, current_stats)
-    write.csv(global_report, report_path, row.names = FALSE)
-    print(current_stats)
-  }
-  rm(so_base, best_so_obj, m, counts); gc()
+  cfg <- settings[settings$file_id == s_name, ]
+  stopifnot(nrow(cfg) == 1L, is.finite(cfg$scale), cfg$scale > 0,
+            is.finite(cfg$enhanced_resolution), cfg$enhanced_resolution > 0)
+  mat <- TopoLa_Graph_Enhance(raw_snn, cfg$scale)
+  enhanced <- as.Graph(as(mat, "dgCMatrix"))
+  DefaultAssay(enhanced) <- "RNA"
+  so_base[["topo_snn"]] <- enhanced
+  obj <- FindClusters(so_base, graph.name = "topo_snn", resolution = cfg$enhanced_resolution,
+                      verbose = FALSE, random.seed = 42)
+  pred <- as.numeric(obj$seurat_clusters)
+  nk <- length(unique(pred))
+  if (nk < 2) stop("Only one cluster for ", s_name, " at the recorded resolution")
+  ari <- aricode::ARI(pred, true_num)
+  pca_dist <- dist(Embeddings(obj, "pca")[, 1:min(20, safe_npcs)])
+  avg_sil <- mean(cluster::silhouette(pred, pca_dist)[, 3])
+  obj <- RunUMAP(obj, dims = 1:min(20, safe_npcs), verbose = FALSE, seed.use = 42)
+  saveRDS(obj, file = paste0(sample_dir, s_name, "_topo.rds"))
+  p1 <- DimPlot(obj, group.by = "seurat_clusters", label = FALSE) + ggtitle(paste("TopoLa L=", cfg$scale))
+  p2 <- DimPlot(obj, group.by = "cell_type_orig", label = FALSE) + ggtitle(paste("True (ARI:", round(ari, 3), ")"))
+  combined_plot <- cowplot::plot_grid(p1, p2, ncol = 2)
+  ggsave(paste0(sample_dir, "Comparison_UMAP.png"), combined_plot, width = 12, height = 5, dpi = 300)
+  current_stats <- data.frame(
+    Dataset = s_name, Scale = cfg$scale, Applied_Res = cfg$enhanced_resolution,
+    ARI = round(ari, 4), NMI = round(aricode::NMI(pred, true_num), 4),
+    AMI = round(aricode::AMI(pred, true_num), 4), Purity = round(calc_purity(pred, true_num), 4),
+    Silhouette = round(avg_sil, 4), Cluster_Count = nk
+  )
+  global_report <- rbind(global_report, current_stats)
+  write.csv(global_report, report_path, row.names = FALSE)
+  print(current_stats)
+  rm(so_base, obj, m, counts, mat, enhanced)
+  gc()
 }
-
-message("\n✅ 所有 TopoLa 增强任务已完成。")

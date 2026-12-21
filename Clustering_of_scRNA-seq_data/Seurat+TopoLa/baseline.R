@@ -1,5 +1,5 @@
 # ============================================================
-# 脚本功能：单细胞独立处理 + 动态分辨率寻优 (严格可重复版)
+# 脚本功能：单细胞独立处理 + 固定分辨率 (严格可重复版)
 # 评价指标：ARI, NMI, AMI, Purity, Silhouette
 # ============================================================
 
@@ -21,7 +21,7 @@ set.seed(42)
 # 资源配置
 plan("multisession", workers = 4)
 # 核心：确保并行环境下的随机数生成是可预测的 (避免使用 "ignore")
-options(future.rng.onMisuse = "fixed")
+options(future.rng.onMisuse = "warning")
 options(future.globals.maxSize = 10 * 1024^3) # 10GB
 
 data_dir <- Sys.getenv("TOPOLA_DATA", "data")
@@ -36,6 +36,7 @@ if (!length(files)) stop("No input MAT files found")
 
 if (length(files) == 0) stop("未找到 .mat 文件！")
 
+settings <- read.csv("settings.csv", stringsAsFactors = FALSE)
 global_report <- data.frame()
 
 # 工具函数：计算 Purity
@@ -81,29 +82,17 @@ for (f in files) {
     RunPCA(npcs = 30, verbose = FALSE, seed.use = 42) %>%
     FindNeighbors(dims = 1:20, verbose = FALSE)
 
-  # E. --- [动态分辨率自适应模块] ---
-  # 目标：自动增加分辨率，直到分出至少 2 个群
-  current_res <- 0.5  # 起始分辨率
-  n_k <- 0
-  max_res <- 2.5      # 设定上限防止死循环
-
-  message(">>> 正在寻找合适的分辨率以切分图结构...")
-  while (n_k < 2 && current_res <= max_res) {
-    # 核心：FindClusters 显式设置种子
-    so <- FindClusters(so, resolution = current_res, algorithm = 1, verbose = FALSE, random.seed = 42)
-    n_k <- length(unique(Idents(so)))
-
-    if (n_k < 2) {
-      message(sprintf("    [尝试] Res = %.1f 无法切分数据 (K=1)，正在增加分辨率...", current_res))
-      current_res <- current_res + 0.2
-    }
-  }
+  current_res <- settings$resolution[settings$file_id == s_name]
+  stopifnot(length(current_res) == 1L, is.finite(current_res), current_res > 0)
+  so <- FindClusters(so, resolution = current_res, algorithm = 1, verbose = FALSE, random.seed = 42)
+  n_k <- length(unique(Idents(so)))
+  if (n_k < 2) stop("Only one cluster for ", s_name, " at the recorded resolution")
 
   # 核心：RunUMAP 显式设置种子
   so <- RunUMAP(so, dims = 1:20, verbose = FALSE, seed.use = 42)
 
   # F. --- [评价指标计算] ---
-  message(sprintf(">>> 最终选定 Res = %.1f，分出 %d 个聚类。正在计算指标...", current_res, n_k))
+  message(sprintf(">>> 固定 Res = %.1f，分出 %d 个聚类。正在计算指标...", current_res, n_k))
   pred <- as.numeric(so$seurat_clusters)
   true <- as.numeric(as.factor(so$cell_type_orig))
 
@@ -137,7 +126,7 @@ for (f in files) {
   p2 <- DimPlot(so, group.by = "cell_type_orig", label = FALSE) +
     ggtitle(paste("Ground Truth | ARI:", round(ari_v, 3)))
 
-  ggsave(paste0(sample_dir, "umap_adaptive.png"), p1 + p2, width = 14, height = 6, dpi = 300)
+  ggsave(paste0(sample_dir, "umap.png"), p1 + p2, width = 14, height = 6, dpi = 300)
   saveRDS(so, file = paste0(sample_dir, s_name, "_final.rds"))
 
   # H. 彻底释放内存
@@ -145,5 +134,5 @@ for (f in files) {
 }
 
 # 3. 输出报表
-write.csv(global_report, file = paste0(base_res_dir, "DYNAMIC_RES_METRICS_REPORT.csv"), row.names = FALSE)
-message("\n[任务完成] 请在 DYNAMIC_RES_METRICS_REPORT.csv 查看自适应后的表现。")
+write.csv(global_report, file = paste0(base_res_dir, "Baseline_Report.csv"), row.names = FALSE)
+message("\n[任务完成] 请在 Baseline_Report.csv 查看固定分辨率的结果。")

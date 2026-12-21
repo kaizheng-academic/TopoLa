@@ -47,7 +47,7 @@ def mclust_R(adata, num_cluster, modelNames='EEE', used_obsm='emb_pca', random_s
 
 
 # 更新clustering函数定义以包含lambda_val参数
-def clustering(adata, n_clusters=7, radius=50, key='emb', method='mclust', start=0.1, end=3.0, increment=0.01,
+def clustering(adata, n_clusters=7, radius=50, key='emb', method='mclust', resolution=1.0,
                refinement=False, lambda_val=1e-3):
     """\
     Spatial clustering based on the learned representation.
@@ -64,12 +64,8 @@ def clustering(adata, n_clusters=7, radius=50, key='emb', method='mclust', start
         The key of the learned representation in adata.obsm. The default is 'emb'.
     method : string, optional
         The tool for clustering. Supported tools include 'mclust', 'leiden', and 'louvain'. The default is 'mclust'.
-    start : float
-        The start value for searching. The default is 0.1.
-    end : float
-        The end value for searching. The default is 3.0.
-    increment : float
-        The step size to increase. The default is 0.01.
+    resolution : float
+        Fixed resolution for Leiden or Louvain. The default is 1.0.
     refinement : bool, optional
         Refine the predicted labels or not. The default is False.
     lambda_val : float, optional
@@ -92,14 +88,13 @@ def clustering(adata, n_clusters=7, radius=50, key='emb', method='mclust', start
         adata = mclust_R(adata, num_cluster=n_clusters, modelNames='EEE', used_obsm='emb_pca', random_seed=2020,
                          lambda_val=lambda_val)
         adata.obs['domain'] = adata.obs['mclust']
-    elif method == 'leiden':
-        res = search_res(adata, n_clusters, use_rep='emb_pca', method=method, start=start, end=end, increment=increment)
-        sc.tl.leiden(adata, random_state=0, resolution=res)
-        adata.obs['domain'] = adata.obs['leiden']
-    elif method == 'louvain':
-        res = search_res(adata, n_clusters, use_rep='emb_pca', method=method, start=start, end=end, increment=increment)
-        sc.tl.louvain(adata, random_state=0, resolution=res)
-        adata.obs['domain'] = adata.obs['louvain']
+    elif method in ('leiden', 'louvain'):
+        sc.pp.neighbors(adata, n_neighbors=50, use_rep='emb_pca')
+        cluster = sc.tl.leiden if method == 'leiden' else sc.tl.louvain
+        cluster(adata, random_state=0, resolution=resolution)
+        adata.obs['domain'] = adata.obs[method]
+    else:
+        raise ValueError('Unknown clustering method')
 
     if refinement:
         new_type = refine_label(adata, radius, key='domain')
@@ -215,50 +210,3 @@ def project_cell_to_spot(adata, adata_sc, retain_percent=0.1):
 
     #add projection results to adata
     adata.obs[df_projection.columns] = df_projection
-    
-def search_res(adata, n_clusters, method='leiden', use_rep='emb', start=0.1, end=3.0, increment=0.01):
-    '''\
-    Searching corresponding resolution according to given cluster number
-    
-    Parameters
-    ----------
-    adata : anndata
-        AnnData object of spatial data.
-    n_clusters : int
-        Targetting number of clusters.
-    method : string
-        Tool for clustering. Supported tools include 'leiden' and 'louvain'. The default is 'leiden'.    
-    use_rep : string
-        The indicated representation for clustering.
-    start : float
-        The start value for searching.
-    end : float 
-        The end value for searching.
-    increment : float
-        The step size to increase.
-        
-    Returns
-    -------
-    res : float
-        Resolution.
-        
-    '''
-    print('Searching resolution...')
-    label = 0
-    sc.pp.neighbors(adata, n_neighbors=50, use_rep=use_rep)
-    for res in sorted(list(np.arange(start, end, increment)), reverse=True):
-        if method == 'leiden':
-           sc.tl.leiden(adata, random_state=0, resolution=res)
-           count_unique = len(pd.DataFrame(adata.obs['leiden']).leiden.unique())
-           print('resolution={}, cluster number={}'.format(res, count_unique))
-        elif method == 'louvain':
-           sc.tl.louvain(adata, random_state=0, resolution=res)
-           count_unique = len(pd.DataFrame(adata.obs['louvain']).louvain.unique()) 
-           print('resolution={}, cluster number={}'.format(res, count_unique))
-        if count_unique == n_clusters:
-            label = 1
-            break
-
-    assert label==1, "Resolution is not found. Please try bigger range or smaller step!." 
-       
-    return res    

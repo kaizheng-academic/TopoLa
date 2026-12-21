@@ -6,6 +6,6 @@ Use the [single-cell MAT files](../SIMLR+TopoLa/data/) in `data/` or set `TOPOLA
 TOPOLA_DATASET=Biase Rscript --vanilla demo.R
 ```
 
-Omit `TOPOLA_DATASET` to process all files. The baseline and enhanced scripts start at resolution 0.5 and increase it in steps of 0.2 if only one cluster is returned. The enhanced workflow scans powers of ten from −10 to 4 and maximizes reference ARI. The linear solve uses the reciprocal of that scale as its ridge penalty. Seed 42 is used throughout. See [settings.csv](settings.csv) for baseline resolution, selected scale and the mapping between filenames and display names. Results are rounded to four decimals before aggregation as in Supplementary Table 3.
+Omit `TOPOLA_DATASET` to process all files. Both arms use seed 42. The [settings table](settings.csv) maps file names to display names and gives the baseline resolution (`resolution`), the TopoLa scale (`scale`) and the enhanced resolution (`enhanced_resolution`). The linear solve uses the reciprocal of the scale as its ridge penalty. The original experiment chose the scale by reference ARI among powers of ten from −10 through 4 on these datasets. The demo uses the recorded settings directly and rounds results to four decimals before aggregation as in Supplementary Table 3.
 
 Set `TOPOLA_RESUME=1` to resume completed enhanced datasets from the same inputs. Use a fresh `runs/` directory when changing inputs. Compare `runs/Result.csv` against [the 30 published pairs](../../results/Seurat.csv).

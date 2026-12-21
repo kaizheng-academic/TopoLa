@@ -6,7 +6,7 @@ Start at the repository root. Python 3.9 or newer can verify the archived tables
 python3 results/verify.py
 ```
 
-The verifier checks both 30-dataset Louvain grids, the scGNN evaluation seeds, all 240 GraphST and 480 IRIS pairs of selected starts, and the scores used for the displayed tissue maps. It recalculates the aggregate changes for the Seurat and spatial multi-omic tables. For each metric it computes 100 × (enhanced − baseline) / baseline for each dataset or slice and then averages those percentages. The denominator retains its sign. For a slice with multiple groups, it first averages the scores within that slice.
+The verifier checks the paired Louvain scores for 30 datasets per method, all 240 GraphST and 480 IRIS pairs of selected starts, and the scores used for the displayed tissue maps. It recalculates the aggregate changes for the Seurat and spatial multi-omic tables. For each metric it computes 100 × (enhanced − baseline) / baseline for each dataset or slice and then averages those percentages. The denominator retains its sign. For a slice with multiple groups, it first averages the scores within that slice.
 
 | Experiment | Data and entry point | Reference scores |
 |---|---|---|
@@ -38,6 +38,6 @@ The frozen inputs let you run the clustering and evaluation code directly. They 
 
 ## Parameter conventions
 
-The reusable `topoconv.m` and `topola.py` implement σ³/(σ² + λ) directly for dense matrices. The legacy `TopoLa.m` script and the Seurat and spatial multi-omic runners use an inverse scale in their linear solve. Keep each parameter table with its corresponding runner. Searches using reference ARI are retrospective comparisons on those annotations. The scGNN seed split changes initialization only.
+The reusable `topoconv.m` and `topola.py` implement σ³/(σ² + λ) directly for dense matrices. The legacy `TopoLa.m` script and the Seurat and spatial multi-omic runners use an inverse scale in their linear solve. Keep each parameter table with its corresponding runner. Each demo reads the final parameter values for its dataset. The original SIMLR, scGNN, Seurat and spatial multi-omic analyses used reference ARI to choose those values on the reported datasets. The scGNN seed split changes initialization only.
 
 The original batch integration, single-cell multi-omic integration and vertical section integration directories are retained as supplementary tutorials. They serve different analyses from the paired spatial multi-omic benchmarks above.

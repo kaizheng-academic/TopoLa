@@ -8,4 +8,4 @@ Each subdirectory contains its own runnable workflow. All three start from the s
 | [scGNN](scGNN+TopoLa/) | Final directed 10-neighbor graph | Python training and MATLAB `demo.m` |
 | [Seurat v5](Seurat+TopoLa/) | Shared-nearest-neighbor graph | `Rscript demo.R` |
 
-The short `demo.m` in this directory accepts a precomputed graph for a single fixed scale. Use the method directories to rebuild the graphs and repeat the selection procedure.
+The short `demo.m` in this directory accepts a precomputed graph for a single fixed scale. Use the method directories to rebuild the graphs and run the paired comparisons with the published settings.

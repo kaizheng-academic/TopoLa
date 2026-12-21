@@ -2,7 +2,7 @@ function [S,LF,info]=simlr_affinity(X,c)
 % Shared SIMLR core through the final accepted similarity graph.
 % Adapted from the MATLAB SIMLR_TopoLa.m distributed with this project.
 % S is the accepted final graph, not the initialization snapshot.
-% Upstream learning is shared by every lambda and contains no TopoLa step.
+% The baseline and TopoLa branches share this upstream fit.
 k=10;
 num=size(X,1);
 validateattributes(X,{'double','single'},{'real','nonempty','finite','2d'});

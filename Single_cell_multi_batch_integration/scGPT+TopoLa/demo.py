@@ -774,9 +774,9 @@ def eval_testdata_TopoLa(
     model: nn.Module,
     adata_t: AnnData,
     include_types: List[str] = ["cls"],
-    TopoLa_lambda_values: List[float] = [1e-5]
+    TopoLa_lambda: float = 1e-5
 ) -> Optional[Dict]:
-    """Evaluate the model on test dataset of adata_t and select the best TopoLa_lambda."""
+    """Evaluate the cell embeddings at a fixed TopoLa scale."""
     model.eval()
 
     # Copy adata_t to avoid reuse of previously computed results stored in adata_t
@@ -809,52 +809,23 @@ def eval_testdata_TopoLa(
         )
         all_gene_ids, all_values = tokenized_all["genes"], tokenized_all["values"]
         src_key_padding_mask = all_gene_ids.eq(vocab[pad_token])
-        
-        best_avg_bio = -float('inf')
-        best_TopoLa_lambda = None
-        avg_bio_values = []
 
-        for TopoLa_lambda in TopoLa_lambda_values:
-            print(TopoLa_lambda)
-            with torch.no_grad(), torch.cuda.amp.autocast(enabled=config.amp):
-                cell_embeddings = model.encode_batch(
-                    all_gene_ids,
-                    all_values.float(),
-                    src_key_padding_mask=src_key_padding_mask,
-                    batch_size=config.batch_size,
-                    batch_labels=torch.from_numpy(batch_ids).long() if DSBN else None,
-                    time_step=0,
-                    return_np=True,
-                )
-            cell_embeddings = cell_embeddings / np.linalg.norm(
-                cell_embeddings, axis=1, keepdims=True
+        with torch.no_grad(), torch.cuda.amp.autocast(enabled=config.amp):
+            cell_embeddings = model.encode_batch(
+                all_gene_ids,
+                all_values.float(),
+                src_key_padding_mask=src_key_padding_mask,
+                batch_size=config.batch_size,
+                batch_labels=torch.from_numpy(batch_ids).long() if DSBN else None,
+                time_step=0,
+                return_np=True,
             )
-
-           
-           
-            adata_t.obsm["X_scGPT"] = cell_embeddings
-
-            results = {}
-           
-            results = eval_scib_metrics(adata_t,TopoLa_bool=True,TopoLa_alpha=TopoLa_lambda)
-            
-           
-
-            avg_bio = results.get('avg_bio', 0.0)
-            avg_bio_values.append(avg_bio)
-
-            if avg_bio > best_avg_bio:
-                best_avg_bio = avg_bio
-                best_TopoLa_lambda = TopoLa_lambda
-                best_results = results.copy()
-                cell_embeddings = pd.read_csv("TopoLa.csv", header=None).values
-                best_cell_embeddings = cell_embeddings[1:]
-  
-
-        logger.info(f"Best TopoLa_lambda: {best_TopoLa_lambda}, Best avg_bio: {best_avg_bio}")
-
-        # Update adata_t with the best cell embeddings
-        adata_t.obsm["X_scGPT"] = best_cell_embeddings
+        cell_embeddings = cell_embeddings / np.linalg.norm(
+            cell_embeddings, axis=1, keepdims=True
+        )
+        adata_t.obsm["X_scGPT"] = cell_embeddings
+        results = eval_scib_metrics(adata_t, TopoLa_bool=True, TopoLa_alpha=TopoLa_lambda)
+        adata_t.obsm["X_scGPT"] = pd.read_csv("TopoLa.csv").values
 
         sc.pp.neighbors(adata_t, use_rep="X_scGPT")
         sc.tl.umap(adata_t, min_dist=0.3)
@@ -867,7 +838,7 @@ def eval_testdata_TopoLa(
             show=False,
         )
 
-        best_results["batch_umap"] = fig
+        results["batch_umap"] = fig
 
         sc.pp.neighbors(adata_t, use_rep="X_scGPT")
         sc.tl.umap(adata_t, min_dist=0.3)
@@ -880,12 +851,12 @@ def eval_testdata_TopoLa(
             show=False,
         )
 
-        best_results["celltype_umap"] = fig
+        results["celltype_umap"] = fig
 
    
 
     if len(include_types) == 1:
-        return best_results
+        return results
 
 
 
@@ -928,4 +899,3 @@ wandb.log(metrics_to_log)
 wandb.log({"avg_bio_rerun": results.get("avg_bio", 0.0)})
 
 logger.info(f"Rerun evaluation complete. Results saved and logged.")
-

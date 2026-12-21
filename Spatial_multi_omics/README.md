@@ -8,7 +8,7 @@ python3 demo.py
 python3 ../results/verify.py --e4 runs/selected.csv
 ```
 
-The first command runs one pair. The second runs both methods on four datasets, with both clustering algorithms. Add `--save-labels` to write assignments. Use `--grid` to repeat the retrospective reference-guided search over 13 powers of ten from −8 to 4, with results in `runs/grid.csv`. Each backend uses the candidate with maximal reference ARI, then NMI and AMI to break ties, followed by modularity for Louvain. These are selected results on the annotated datasets.
+The first command runs one pair. The second runs both methods on four datasets, with both clustering algorithms. Add `--save-labels` to write assignments. Each backend reads one fixed scale per method and dataset from `settings.csv`. The original experiment compared 13 powers of ten from −8 through 4 on the same annotations, using reference ARI and then NMI, AMI and Louvain modularity to resolve ties.
 
 The input embedding is standardized. The first graph uses 15 cosine neighbors and exponential weights. With B = A Aᵀ, the linear system is (B + I / scale) Y = B X. The scripts preserve the original eight-significant-digit exchange format. R mclust uses model EEE with the supplied domain count. Louvain constructs a new weighted 10-neighbor graph at resolution 0.2 without the count. Both use seed 0.
 

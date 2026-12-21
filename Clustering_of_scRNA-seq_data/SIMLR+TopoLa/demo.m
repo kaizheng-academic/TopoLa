@@ -10,16 +10,19 @@ items = dir(fullfile(folder,'*.mat'));
 id = getenv('TOPOLA_DATASET');
 if ~isempty(id), items = items(strcmp({items.name},[id '.mat'])); end
 assert(~isempty(items),'No MAT files found in %s',folder);
+settings = readtable(fullfile(here,'settings.csv'),'TextType','string');
+setup_simlr_louvain;
 results = table();
 for i = 1:numel(items)
     raw = load(fullfile(folder,items(i).name),'in_X','labs');
     [~,name] = fileparts(items(i).name);
     rng('default');
-    [best,grid,detail] = SIMLR_Louvain_search(raw.in_X',raw.labs);
-    writetable(grid, fullfile(out,[name '_grid.csv']));
+    penalty = settings.lambda(settings.dataset == string(name));
+    validateattributes(penalty,{'numeric'},{'scalar','finite','positive'});
+    detail = paired_louvain(raw.in_X',raw.labs,penalty);
     save(fullfile(out,[name '_labels.mat']), 'detail');
-    row = table(string(name),numel(raw.labs),best.lambda(2), ...
-        best.ARI(1),best.ARI(2),best.NMI(1),best.NMI(2), ...
+    row = table(string(name),numel(raw.labs),penalty, ...
+        mean(detail.ARI(1,:)),mean(detail.ARI(2,:)),mean(detail.NMI(1,:)),mean(detail.NMI(2,:)), ...
         'VariableNames',{'dataset','cells','lambda','ARI_baseline','ARI_TopoLa','NMI_baseline','NMI_TopoLa'});
     results = [results;row]; %#ok<AGROW>
 end
