@@ -39,5 +39,3 @@ The frozen inputs let you run the clustering and evaluation code directly. They 
 ## Parameter conventions
 
 The reusable `topoconv.m` and `topola.py` implement σ³/(σ² + λ) directly for dense matrices. The legacy `TopoLa.m` script and the Seurat and spatial multi-omic runners use an inverse scale in their linear solve. Keep each parameter table with its corresponding runner. Each demo reads the final parameter values for its dataset. The original SIMLR, scGNN, Seurat and spatial multi-omic analyses used reference ARI to choose those values on the reported datasets. The scGNN seed split changes initialization only.
-
-The original batch integration, single-cell multi-omic integration and vertical section integration directories are retained as supplementary tutorials. They serve different analyses from the paired spatial multi-omic benchmarks above.
