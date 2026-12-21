@@ -18,15 +18,15 @@ If MATLAB uses a different Python environment, set `TOPOLA_PYTHON` to the full p
 
 ## Datasets
 
-Download the [30 scRNA-seq datasets](data/). The preparation script checks each file against [`manifest.csv`](manifest.csv). The [SVD archive](result_scGNN/) belongs to the earlier tutorial.
+Download the [30 scRNA-seq datasets](data/). The preparation script checks each file against [`manifest.csv`](manifest.csv). The [SVD archive](svd_archive/) belongs to the earlier tutorial.
 
 ## How to use `demo.m`
 
 Run the Biase example from this directory.
 
 ```sh
-python3 code/prepare.py Biase
-python3 code/train.py quick
+python3 scripts/prepare.py Biase
+python3 scripts/train.py quick
 matlab -batch "demo"
 ```
 

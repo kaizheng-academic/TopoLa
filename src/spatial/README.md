@@ -2,7 +2,7 @@
 
 ## Overview
 
-The [GraphST](../../Spatially_informed_clustering_of_ST/mclust/) and [IRIS](../../spatially_informed_clustering_with_the_integration_of_scRNA-seq_and_ST/) examples run independently on 12 sections of the human dorsolateral prefrontal cortex (DLPFC). Row indices refer to the spot order for each method.
+The [GraphST](../../spatial_transcriptomics/graphst/mclust/) and [IRIS](../../spatial_transcriptomics/iris/) examples run independently on 12 sections of the human dorsolateral prefrontal cortex (DLPFC). Row indices refer to the spot order for each method.
 
 ## Datasets
 

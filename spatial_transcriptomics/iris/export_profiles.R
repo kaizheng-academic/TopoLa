@@ -1,7 +1,7 @@
 # Export the three archived IRIS composition matrices in their stored order.
 dir.create("runs", showWarnings=FALSE)
-files <- list.files("Data",pattern="MatrixCombined[.]Rdata$",full.names=TRUE,ignore.case=TRUE)
-if (!length(files)) stop("Extract the IRIS MatrixCombined files under Data/")
+files <- list.files("data",pattern="MatrixCombined[.]Rdata$",full.names=TRUE,ignore.case=TRUE)
+if (!length(files)) stop("Extract the IRIS MatrixCombined files under data/")
 for (file in files) {
   e <- new.env()
   load(file,envir=e)

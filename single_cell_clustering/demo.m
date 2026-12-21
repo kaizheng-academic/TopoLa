@@ -1,5 +1,5 @@
 % Compare Louvain before and after one TopoLa step on the same cell graph.
-% Run from Clustering_of_scRNA-seq_data. Save these variables in input.mat:
+% Run from single_cell_clustering. Save these variables in input.mat:
 %   A             final SIMLR similarity S or directed scGNN 10-neighbor graph
 %   method        'SIMLR' or 'scGNN'
 %   lambda_TopoLa positive penalty chosen for this dataset

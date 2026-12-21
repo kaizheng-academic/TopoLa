@@ -10,7 +10,7 @@ We used MATLAB R2025a with Statistics and Machine Learning Toolbox. The [source 
 
 ## Datasets
 
-Download the [30 scRNA-seq datasets](data/). Each `.mat` file contains a gene-by-cell matrix (`in_X`) and cell type labels (`labs`). The [manifest](../scGNN+TopoLa/manifest.csv) lists the file checksums.
+Download the [30 scRNA-seq datasets](data/). Each `.mat` file contains a gene-by-cell matrix (`in_X`) and cell type labels (`labs`). The [manifest](../scgnn/manifest.csv) lists the file checksums.
 
 ## How to use `demo.m`
 

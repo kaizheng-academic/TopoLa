@@ -5,11 +5,11 @@ for (D in 1:3) {
 
   # Load corresponding data based on D value
   if (D == 1) {
-    load(file = "./Data/07-10_MatrixCombined.Rdata")
+    load(file = "./data/07-10_MatrixCombined.Rdata")
   } else if (D == 2) {
-    load(file = "./Data/69-72_MatrixCombined.Rdata")
+    load(file = "./data/69-72_MatrixCombined.Rdata")
   } else if (D == 3) {
-    load(file = "./Data/73-76_MatrixCombined.Rdata")
+    load(file = "./data/73-76_MatrixCombined.Rdata")
   }
 
   lambda <- 1e4
@@ -19,7 +19,7 @@ for (D in 1:3) {
     processed <- TopoLa(slice_data[, CommonCellTypes], lambda)
     fit <- kmeansFunc_Iter(processed, 5, centers_old)
     iris <- as.numeric(fit$kmeans) - 1
-    lab <- read.table(paste0("./Data/", i, "_labs.txt"))[, 1]
+    lab <- read.table(paste0("./data/", i, "_labs.txt"))[, 1]
     metrics <- evalcluster(lab, iris)
     results <- rbind(results, data.frame(Dataset = i, lambda = lambda,
                                         NMI = metrics["NMI"], ARI = metrics["ARI"]))

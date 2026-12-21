@@ -1,4 +1,4 @@
-# Run from Seurat+TopoLa with TOPOLA_DATA set to the MAT directory.
+# Run from single_cell_clustering/seurat/ with TOPOLA_DATA set to the MAT directory.
 dir.create("runs",showWarnings=FALSE)
 for (script in c("baseline.R","enhanced.R")) {
   rc <- system2(file.path(R.home("bin"),"Rscript"), c("--vanilla",script))

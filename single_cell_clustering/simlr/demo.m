@@ -1,4 +1,4 @@
-% Run from SIMLR+TopoLa. Put the 30 expression files in data/.
+% Run from single_cell_clustering/simlr. Put the 30 expression files in data/.
 % Set TOPOLA_DATA to another directory or TOPOLA_DATASET to a single ID.
 here = fileparts(mfilename('fullpath'));
 addpath(here);

@@ -50,7 +50,7 @@ def e1():
         require(len(index(pairs,'dataset')) == 30, method)
         if method!='Seurat':
             require(sum(int(r['cells']) for r in pairs)==24506,method+' cells')
-            config = ROOT.parent / 'Clustering_of_scRNA-seq_data' / (method + '+TopoLa') / 'settings.csv'
+            config = ROOT.parent / 'single_cell_clustering' / method.lower() / 'settings.csv'
             with config.open(newline='') as f:
                 settings = index(list(csv.DictReader(f)), 'dataset')
             require(len(settings)==len(pairs), method+' settings')

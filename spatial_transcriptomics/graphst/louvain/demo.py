@@ -177,13 +177,13 @@ def write_rows(rows):
         ),
         "github_commit": "ce4b658bfc87a4f334abacdd14848014baeceeb0",
         "algorithm_source": [
-            "Louvain/src/TopoLa.m",
-            "Louvain/src/cluster_jl_cpp.m",
-            "Louvain/src/jl_clust.cpp",
-            "Louvain/src/jl_mnew.cpp",
-            "Louvain/src/louvain.m",
-            "Louvain/src/Cal_ARI.m",
-            "Louvain/src/Cal_NMI.m",
+            "src/TopoLa.m",
+            "src/cluster_jl_cpp.m",
+            "src/jl_clust.cpp",
+            "src/jl_mnew.cpp",
+            "src/louvain.m",
+            "src/Cal_ARI.m",
+            "src/Cal_NMI.m",
         ],
     }
     (RESULT_DIR / "E3_GraphST_Louvain_summary.json").write_text(

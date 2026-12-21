@@ -24,11 +24,11 @@ To specify the penalty $\lambda$ directly, use [`topoconv.m`](topoconv.m) in MAT
 
 | Experiment | Tutorial | Data |
 | --- | --- | --- |
-| Single-cell clustering | [SIMLR, scGNN and Seurat](Clustering_of_scRNA-seq_data/) | [30 scRNA-seq datasets](https://drive.google.com/file/d/1k3AD1tdELfYM1xXs9jjhKJ6nb1pu71As/view?usp=share_link) |
-| Rare cell identification | [SCA](Rare_cell_identification/) | [Rare cell datasets](https://drive.google.com/file/d/1IEqq16XulvrirYL-oCGPbfRIzFz3OMS3/view?usp=share_link) |
-| Spatial transcriptomics | [GraphST](Spatially_informed_clustering_of_ST/) | [Visium data](https://drive.google.com/file/d/1ZkwgNf5gaP4_jtfIkMTv0AUCbVV_-j0i/view?usp=share_link) and [Louvain graphs](https://drive.google.com/file/d/1hBFU2qnEGabZftdspcnUAFo3x1kLCWGI/view?usp=share_link) |
-| Spatial transcriptomics | [IRIS](spatially_informed_clustering_with_the_integration_of_scRNA-seq_and_ST/) | [Cell type proportions](https://drive.google.com/file/d/1I4LIoFcd1kSP4SGpsNAMPumnROuz9N6A/view?usp=share_link) |
-| Spatial multi-omics | [SpatialGlue and MultiGATE](Spatial_multi_omics/) | [Joint embeddings](Spatial_multi_omics/inputs/) and [training data](Spatial_multi_omics/README.md#retrain-the-upstream-models) |
+| Single-cell clustering | [SIMLR, scGNN and Seurat](single_cell_clustering/) | [30 scRNA-seq datasets](https://drive.google.com/file/d/1k3AD1tdELfYM1xXs9jjhKJ6nb1pu71As/view?usp=share_link) |
+| Rare cell identification | [SCA](rare_cell_identification/) | [Rare cell datasets](https://drive.google.com/file/d/1IEqq16XulvrirYL-oCGPbfRIzFz3OMS3/view?usp=share_link) |
+| Spatial transcriptomics | [GraphST with mclust or Louvain](spatial_transcriptomics/) | [Visium data](https://drive.google.com/file/d/1ZkwgNf5gaP4_jtfIkMTv0AUCbVV_-j0i/view?usp=share_link) and [Louvain graphs](https://drive.google.com/file/d/1hBFU2qnEGabZftdspcnUAFo3x1kLCWGI/view?usp=share_link) |
+| Spatial transcriptomics | [IRIS](spatial_transcriptomics/iris/) | [Cell type proportions](https://drive.google.com/file/d/1I4LIoFcd1kSP4SGpsNAMPumnROuz9N6A/view?usp=share_link) |
+| Spatial multi-omics | [SpatialGlue and MultiGATE](spatial_multi_omics/) | [Joint embeddings](spatial_multi_omics/inputs/) and [training data](spatial_multi_omics/README.md#retrain-the-upstream-models) |
 
 The [reproduction guide](REPRODUCE.md) links each figure and table to its tutorial. To check the [reference results](results/) with Python 3.9 or later, run this command from the repository root.
 
